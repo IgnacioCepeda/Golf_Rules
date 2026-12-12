@@ -22,7 +22,7 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { BookOpenCheckIcon, MinusIcon, PlusIcon, StarIcon } from "lucide-react"
+import { BookOpenCheckIcon, MinusIcon, PlusIcon, SparklesIcon, StarIcon } from "lucide-react"
 
 const data = {
   navMain: [
@@ -68,6 +68,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton render={<a href="/dashboard/juez-ai" />}>
+                <SparklesIcon className="text-amber-500" />
+                Juez de Reglas AI
+              </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton render={<a href="/favoritas" />}>
                 <StarIcon className="text-amber-500" />
