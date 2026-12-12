@@ -9,16 +9,15 @@ type Recognition = { lang: string; onresult: ((event: { results: { transcript: s
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition }
 
 function AnswerPart({ part }: { part: Part }) {
-  let cursor = 0
-  const segments: React.ReactNode[] = []
-  for (const citation of [...part.citations].sort((a, b) => a.start - b.start)) {
-    if (citation.start < cursor || citation.end > part.text.length || !/^https:\/\/(?:[^/]+\.)?(usga|randa)\.org\//i.test(citation.url)) continue
-    segments.push(part.text.slice(cursor, citation.start))
-    segments.push(<a key={`${citation.start}-${citation.url}`} href={citation.url} target="_blank" rel="noreferrer" className="font-semibold text-emerald-800 underline">{part.text.slice(citation.start, citation.end) || citation.title}</a>)
-    cursor = citation.end
+  const citations = part.citations.filter((citation) => /^https:\/\/(?:[^/]+\.)?(usga|randa)\.org(?:[/:?#]|$)/i.test(citation.url))
+  const sources = Array.from(new Map(citations.map((citation) => [citation.url, citation])).values())
+  let text = part.text
+  // Remove annotated references before cleaning any Markdown wrappers they contain.
+  for (const citation of [...citations].sort((a, b) => b.start - a.start)) {
+    if (citation.start >= 0 && citation.end <= text.length && citation.start < citation.end) text = text.slice(0, citation.start) + text.slice(citation.end)
   }
-  segments.push(part.text.slice(cursor))
-  return <p className="whitespace-pre-wrap leading-7">{segments}</p>
+  text = text.replace(/\(\s*\[?https?:\/\/[^\s)\]]+\]?\s*\)/g, "").replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\[\s*\]\(\s*\)/g, "").trim()
+  return <div><p className="whitespace-pre-wrap leading-7">{text} {sources.map((source, index) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="ml-1 text-sm font-semibold text-emerald-800 underline" aria-label={`Fuente ${index + 1}: ${source.title}`}>[{index + 1}]</a>)}</p><details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold text-emerald-800">Ver fuentes oficiales</summary><ul className="mt-2 space-y-2">{sources.map((source, index) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="text-emerald-800 underline">{index + 1}. {source.title}</a></li>)}</ul></details></div>
 }
 
 export function JuezConsulta() {
