@@ -108,6 +108,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenuItem>
               </Collapsible>
             ))}
+            <SidebarMenuItem>
+              <SidebarMenuButton render={<a href="/dashboard/etiqueta" />}>
+                Reglas de etiqueta
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup className="pt-2">
