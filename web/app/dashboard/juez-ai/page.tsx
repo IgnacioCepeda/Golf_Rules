@@ -1,4 +1,5 @@
-import { SparklesIcon, CameraIcon, MicIcon, MessageSquareTextIcon } from "lucide-react"
+import Image from "next/image"
+import { CameraIcon, MicIcon, MessageSquareTextIcon } from "lucide-react"
 import { RulesPageLayout } from "@/components/rules-page-layout"
 import { JuezConsulta } from "@/components/juez-consulta"
 
@@ -7,7 +8,7 @@ export default function JuezPage() {
     <RulesPageLayout title="Juez de Reglas AI">
       <section className="mx-auto w-full max-w-3xl rounded-2xl border bg-card p-6 shadow-sm md:p-8">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-950 text-amber-400"><SparklesIcon className="size-8" /></div>
+          <Image src="/juez-reglas-ai.png" alt="Juez de reglas de golf con un destello de inteligencia artificial" width={72} height={72} className="size-16 shrink-0 rounded-2xl object-cover" />
           <div><p className="text-sm font-medium text-emerald-700">La Liga · Prueba privada</p><h1 className="text-2xl font-semibold">Juez de Reglas AI</h1></div>
         </div>
         <p className="mt-5 leading-7 text-muted-foreground">Describe tu situación por escrito o dicta tu pregunta. El juez consultará fuentes oficiales para ayudarte a identificar el procedimiento.</p>
