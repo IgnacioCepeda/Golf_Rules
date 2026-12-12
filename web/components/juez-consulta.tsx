@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { MicIcon, SendIcon } from "lucide-react"
+import { JUEZ_PROMPT_DEFAULT, JUEZ_PROMPT_KEY } from "@/lib/juez-prompt"
 
 type Citation = { url: string; title: string; start: number; end: number }
 type Part = { text: string; citations: Citation[] }
@@ -42,7 +43,9 @@ export function JuezConsulta() {
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setError(""); setParts([]); setLoading(true)
     try {
-      const response = await fetch("/api/juez", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, question }) })
+      let style = JUEZ_PROMPT_DEFAULT
+      try { style = window.localStorage.getItem(JUEZ_PROMPT_KEY) || JUEZ_PROMPT_DEFAULT } catch { /* Use the default if storage is unavailable. */ }
+      const response = await fetch("/api/juez", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, question, style }) })
       const result = await response.json() as { error?: string; parts?: Part[] }
       if (!response.ok || !result.parts) throw new Error(result.error || "No se pudo completar la consulta.")
       setParts(result.parts)

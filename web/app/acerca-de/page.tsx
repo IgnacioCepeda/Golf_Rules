@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { JuezPromptEditor } from "@/components/juez-prompt-editor"
 
 export default function AboutPage() {
   return (
@@ -20,7 +21,7 @@ export default function AboutPage() {
           <dl className="mt-6 space-y-3 text-sm">
             <div className="flex justify-between gap-4 border-b border-white/10 pb-3">
               <dt className="text-neutral-400">Versión</dt>
-              <dd className="font-medium">0.10.26</dd>
+              <dd className="font-medium">0.10.27</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-neutral-400">Desarrollo</dt>
@@ -28,6 +29,7 @@ export default function AboutPage() {
             </div>
           </dl>
         </div>
+        <JuezPromptEditor />
         <Link href="/dashboard" className="mt-8 inline-flex text-sm font-medium text-emerald-300 hover:text-emerald-200">
           ← Volver a la guía
         </Link>
