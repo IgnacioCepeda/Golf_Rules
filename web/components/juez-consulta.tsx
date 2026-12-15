@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { MicIcon, SendIcon } from "lucide-react"
+import { CameraIcon, MicIcon, SendIcon } from "lucide-react"
 import { JUEZ_PROMPT_DEFAULT, JUEZ_PROMPT_KEY } from "@/lib/juez-prompt"
 
 type Citation = { url: string; title: string; start: number; end: number }
@@ -53,5 +53,21 @@ export function JuezConsulta() {
     finally { setLoading(false) }
   }
 
-  return <div className="mt-6"><form onSubmit={submit} className="space-y-4"><label className="block text-sm font-medium">Contraseña de prueba<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" className="mt-1 block w-full rounded-lg border bg-background p-3" /></label><label className="block text-sm font-medium">Tu pregunta<textarea value={question} onChange={(e) => setQuestion(e.target.value)} required maxLength={3000} rows={4} placeholder="Describe la situación y dónde está la bola..." className="mt-1 block w-full rounded-lg border bg-background p-3" /></label><div className="flex flex-wrap gap-3"><button type="button" onClick={dictate} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-emerald-800"><MicIcon className="size-4" /> Dictar pregunta</button><button disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-800 px-4 text-white disabled:opacity-60"><SendIcon className="size-4" />{loading ? "Consultando..." : "Consultar al juez"}</button></div></form>{error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}{parts.length > 0 && <div aria-live="polite" className="mt-6 space-y-4 rounded-xl bg-emerald-50 p-5"><h2 className="font-semibold text-emerald-900">Respuesta del juez</h2>{parts.map((part, i) => <AnswerPart key={i} part={part} />)}</div>}</div>
+  return (
+    <div className="mt-6">
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block text-sm font-medium">Contraseña de prueba
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" className="mt-1 block w-full rounded-lg border bg-background p-3" />
+        </label>
+        <label className="block text-sm font-medium">Escribe tu pregunta
+          <textarea value={question} onChange={(e) => setQuestion(e.target.value)} required maxLength={3000} rows={4} placeholder="Describe la situación y dónde está la bola..." className="mt-1 block w-full rounded-lg border bg-background p-3" />
+        </label>
+        <button type="button" onClick={dictate} className="flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 text-left font-medium text-emerald-800 hover:bg-emerald-50"><MicIcon className="size-5" /> Dicta tu pregunta</button>
+        <div className="flex items-center gap-3 rounded-xl border bg-muted/40 p-4 text-muted-foreground"><CameraIcon className="size-5 shrink-0" /><div><p className="font-medium text-foreground">Fotografía</p><p className="text-sm">Disponible próximamente</p></div></div>
+        <button disabled={loading} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"><SendIcon className="size-4" />{loading ? "Consultando..." : "Consultar al juez"}</button>
+      </form>
+      {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+      {parts.length > 0 && <div aria-live="polite" className="mt-6 space-y-4 rounded-xl bg-emerald-50 p-5"><h2 className="font-semibold text-emerald-900">Respuesta del juez</h2>{parts.map((part, i) => <AnswerPart key={i} part={part} />)}</div>}
+    </div>
+  )
 }
