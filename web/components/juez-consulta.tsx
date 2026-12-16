@@ -22,11 +22,26 @@ function AnswerPart({ part }: { part: Part }) {
 }
 
 export function JuezConsulta() {
-  const [password, setPassword] = React.useState("")
   const [question, setQuestion] = React.useState("")
   const [parts, setParts] = React.useState<Part[]>([])
   const [error, setError] = React.useState("")
   const [loading, setLoading] = React.useState(false)
+  const [token, setToken] = React.useState("")
+  const popup = React.useRef<Window | null>(null)
+
+  React.useEffect(() => {
+    function receive(event: MessageEvent) {
+      if (event.origin !== "https://nueva.applaliga.com" || event.source !== popup.current || event.data?.type !== "liga-juez-auth" || typeof event.data.token !== "string") return
+      setToken(event.data.token); setError("")
+    }
+    window.addEventListener("message", receive)
+    return () => window.removeEventListener("message", receive)
+  }, [])
+
+  function connect() {
+    popup.current = window.open("https://nueva.applaliga.com/juez-acceso", "liga-juez-acceso", "popup,width=480,height=720")
+    if (!popup.current) setError("Permite abrir la ventana de acceso para iniciar sesión en La Liga.")
+  }
 
   function dictate() {
     const speech = window as SpeechWindow
@@ -43,10 +58,14 @@ export function JuezConsulta() {
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setError(""); setParts([]); setLoading(true)
     try {
+      if (!token) throw new Error("Conecta tu cuenta de La Liga antes de consultar.")
       let style = JUEZ_PROMPT_DEFAULT
       try { style = window.localStorage.getItem(JUEZ_PROMPT_KEY) || JUEZ_PROMPT_DEFAULT } catch { /* Use the default if storage is unavailable. */ }
-      const response = await fetch("/api/juez", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, question, style }) })
+      let deviceId = window.localStorage.getItem("la-liga-juez-dispositivo")
+      if (!deviceId) { deviceId = crypto.randomUUID(); window.localStorage.setItem("la-liga-juez-dispositivo", deviceId) }
+      const response = await fetch("/api/juez", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, style, token, deviceId }) })
       const result = await response.json() as { error?: string; parts?: Part[] }
+      if (response.status === 401) setToken("")
       if (!response.ok || !result.parts) throw new Error(result.error || "No se pudo completar la consulta.")
       setParts(result.parts)
     } catch (err) { setError(err instanceof Error ? err.message : "No se pudo completar la consulta.") }
@@ -56,9 +75,7 @@ export function JuezConsulta() {
   return (
     <div className="mt-6">
       <form onSubmit={submit} className="space-y-4">
-        <label className="block text-sm font-medium">Contraseña de prueba
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" className="mt-1 block w-full rounded-lg border bg-background p-3" />
-        </label>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-emerald-50 p-4"><span className="flex-1 text-sm text-emerald-900">{token ? "Cuenta de La Liga conectada" : "Conecta tu cuenta de La Liga para consultar al juez."}</span><button type="button" onClick={connect} className="min-h-11 rounded-lg border border-emerald-700 px-4 text-sm font-semibold text-emerald-800">{token ? "Cambiar cuenta" : "Conectar cuenta"}</button></div>
         <label className="block text-sm font-medium">Escribe tu pregunta
           <textarea value={question} onChange={(e) => setQuestion(e.target.value)} required maxLength={3000} rows={4} placeholder="Describe la situación y dónde está la bola..." className="mt-1 block w-full rounded-lg border bg-background p-3" />
         </label>

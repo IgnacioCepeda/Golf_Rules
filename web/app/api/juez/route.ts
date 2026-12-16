@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from "node:crypto"
 import { JUEZ_PROMPT_BASE, JUEZ_PROMPT_DEFAULT } from "@/lib/juez-prompt"
 
 export const maxDuration = 60
@@ -8,17 +7,21 @@ type Output = { type: string; content?: { type: string; text?: string; annotatio
 
 export async function POST(request: Request) {
   const key = process.env.OPENAI_API_KEY
-  const password = process.env.JUEZ_ACCESS_PASSWORD
-  if (!key || !password) return Response.json({ error: "El juez todavía no está configurado en el servidor." }, { status: 503 })
+  if (!key) return Response.json({ error: "El juez todavía no está configurado en el servidor." }, { status: 503 })
   if (Number(request.headers.get("content-length") || 0) > 12000) return Response.json({ error: "La consulta es demasiado larga." }, { status: 413 })
-  let input: { password?: unknown; question?: unknown; style?: unknown }
+  let input: { question?: unknown; style?: unknown; token?: unknown; deviceId?: unknown }
   try { input = await request.json() } catch { return Response.json({ error: "Consulta inválida." }, { status: 400 }) }
-  if (typeof input.password !== "string" || input.password.length > 256 || !timingSafeEqual(createHash("sha256").update(input.password).digest(), createHash("sha256").update(password).digest())) return Response.json({ error: "Contraseña incorrecta." }, { status: 401 })
   if (typeof input.question !== "string" || !input.question.trim() || input.question.length > 3000) return Response.json({ error: "Escribe una pregunta de hasta 3000 caracteres." }, { status: 400 })
   if (input.style !== undefined && (typeof input.style !== "string" || input.style.length > 3000)) return Response.json({ error: "Las instrucciones son demasiado largas." }, { status: 400 })
+  if (typeof input.token !== "string" || input.token.length > 5000 || typeof input.deviceId !== "string" || !/^[a-f0-9-]{36}$/i.test(input.deviceId)) return Response.json({ error: "Inicia sesión con tu cuenta de La Liga." }, { status: 401 })
   const style = typeof input.style === "string" && input.style.trim() ? input.style.trim() : JUEZ_PROMPT_DEFAULT
 
   try {
+    const access = await fetch("https://nueva.applaliga.com/api/juez/cuota", { method: "POST", headers: { Authorization: `Bearer ${input.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ deviceId: input.deviceId }), cache: "no-store", signal: AbortSignal.timeout(10000) })
+    if (!access.ok) {
+      const result = await access.json().catch(() => ({})) as { error?: string }
+      return Response.json({ error: result.error || "No fue posible verificar tu acceso." }, { status: [401, 403, 429].includes(access.status) ? access.status : 503 })
+    }
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
